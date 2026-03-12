@@ -1,61 +1,45 @@
-Shrub Detection TinyML
-This repository contains a machine learning pipeline designed to detect and classify shrubs from images. The project is specifically optimized for TinyML applications, allowing the resulting model to run on resource-constrained edge devices such as Arduinos or other microcontrollers.
+# Shrub Detection TinyML
 
-Features
-Image Preprocessing: Utilizes ImageDataGenerator for real-time data augmentation, including rotation, shifts, shear, and flips to improve model robustness.
+This repository contains a machine learning pipeline for detecting and classifying shrubs in images, optimized for deployment on edge devices like Arduino using TinyML techniques.
 
-CNN Architecture: Implements a Convolutional Neural Network (CNN) with three convolutional layers followed by max-pooling, designed for 64x64 RGB input images.
+## Features
 
-Quantization-Aware Training (QAT): Uses the TensorFlow Model Optimization Toolkit to simulate quantization during training, ensuring higher accuracy when the model is converted to a fixed-point format.
+* **Image Classification**: Identifies various shrub types from 64x64 RGB images.
+* **Data Augmentation**: Enhances training data using `ImageDataGenerator` with rotation, shifts, shear, and horizontal flips.
+* **Edge Optimization**: Implements Quantization-Aware Training (QAT) to maintain accuracy after conversion to a fixed-point format.
+* **INT8 Quantization**: Converts the final model to a fully quantized INT8 TFLite format for efficient execution on microcontrollers.
 
-TFLite Conversion: Converts the trained model into a fully quantized INT8 TFLite format to minimize memory footprint and optimize inference speed on edge hardware.
+## Model Architecture
 
-Model Architecture
-The model is built using the Keras Sequential API with the following structure:
+The model is a Convolutional Neural Network (CNN) built with the Keras Sequential API:
 
-Conv2D (16 filters, 3x3) + ReLU Activation
+1.  **Convolutional Layer**: 16 filters (3x3), ReLU activation.
+2.  **Max Pooling**: 2x2.
+3.  **Convolutional Layer**: 32 filters (3x3), ReLU activation.
+4.  **Max Pooling**: 2x2.
+5.  **Convolutional Layer**: 64 filters (3x3), ReLU activation.
+6.  **Max Pooling**: 2x2.
+7.  **Flattening Layer**.
+8.  **Dense Layer**: 128 units, ReLU activation.
+9.  **Dropout**: 0.5 rate for regularization.
+10. **Output Layer**: Dense layer with Softmax activation based on the number of classes.
 
-MaxPooling2D (2x2)
+## Requirements
 
-Conv2D (32 filters, 3x3) + ReLU Activation
+The following dependencies are required to run the `TinyML.py` script:
 
-MaxPooling2D (2x2)
+* TensorFlow 2.x
+* TensorFlow Model Optimization (tfmot)
+* NumPy
+* Scikit-learn
 
-Conv2D (64 filters, 3x3) + ReLU Activation
+## Usage
 
-MaxPooling2D (2x2)
+### 1. Dataset Setup
+The script expects a dataset structured for `flow_from_directory` located at `..\ShrubDetection\shrubs.v1i.tensorflow`.
 
-Flatten
+### 2. Training and Conversion
+Run the main script to train the model and generate the optimized TFLite file:
 
-Dense (128 units) + ReLU Activation
-
-Dropout (0.5) for overfitting prevention
-
-Dense (Output) + Softmax Activation
-
-Prerequisites
-To run the training and conversion script, you will need the following libraries:
-
-TensorFlow 2.x
-
-TensorFlow Model Optimization (tensorflow_model_optimization)
-
-NumPy
-
-Scikit-learn
-
-Usage
-1. Dataset Preparation
-Ensure your dataset is organized in a directory structure compatible with flow_from_directory. The script currently expects the dataset at:
-..\ShrubDetection\shrubs.v1i.tensorflow.
-
-2. Training and Optimization
-Run the TinyML.py script to train the initial model, perform quantization-aware training, and generate the optimized TFLite file:
-
-Bash
+```bash
 python TinyML.py
-3. Output
-Upon successful execution, the script generates a file named tinyml_arduino_model.tflite. The script will also print the final model size in KB, allowing you to verify if it fits within the memory limits of your target device.
-
-Optimization Details
-The model uses Full INT8 Quantization. This process converts both the weights and the activations to 8-bit integers, which is essential for running models on hardware that lacks floating-point units.
